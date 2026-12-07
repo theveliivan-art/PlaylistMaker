@@ -8,6 +8,8 @@ import com.practicum.playlistmaker.domain.impl.PlayerInteractorImpl
 import com.practicum.playlistmaker.domain.impl.SearchHistoryInteractorImpl
 import com.practicum.playlistmaker.domain.impl.SearchTracksInteractorImpl
 import com.practicum.playlistmaker.domain.impl.ThemeInteractorImpl
+import com.practicum.playlistmaker.domain.api.FavoriteInteractor
+import com.practicum.playlistmaker.domain.impl.FavoriteInteractorImpl
 import org.koin.dsl.module
 
 val interactorModule = module {
@@ -16,5 +18,6 @@ val interactorModule = module {
     single<SearchTracksInteractor> { SearchTracksInteractorImpl(get()) }
     single<ThemeInteractor> { ThemeInteractorImpl(get()) }
     single<PlayerInteractor> { PlayerInteractorImpl() }
+    single<FavoriteInteractor> { FavoriteInteractorImpl(get()) }
 
 }

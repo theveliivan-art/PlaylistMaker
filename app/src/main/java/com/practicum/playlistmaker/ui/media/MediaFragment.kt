@@ -86,13 +86,20 @@ class MediaFragment : Fragment() {
 
         binding.buttonPlay.setOnClickListener { viewModel.onPlayClicked() }
         binding.buttonPause.setOnClickListener { viewModel.onPauseClicked() }
+        binding.buttonLike.setOnClickListener { viewModel.onFavoriteClicked() }
 
         viewModel.state.observe(this) { state ->
             binding.mediaTrackDuration.text = state.currentTime
             binding.buttonPlay.isVisible = !state.isPlaying
             binding.buttonPlay.isEnabled = state.isPlayEnabled
             binding.buttonPause.isVisible = state.isPlaying
+
+            binding.buttonLike.setImageResource(
+                if (state.isFavorite) R.drawable.ic_like_51
+                else R.drawable.ic_def_like_51
+            )
         }
+
 
     }
 

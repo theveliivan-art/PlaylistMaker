@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.domain.api.PlayerInteractor
+import com.practicum.playlistmaker.domain.api.FavoriteInteractor
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlinx.coroutines.Job
@@ -14,9 +15,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MediaViewModel (private val track: Track,
-                      private val playerInteractor: PlayerInteractor) : ViewModel() {
+                      private val playerInteractor: PlayerInteractor,
+                      private val favoriteInteractor: FavoriteInteractor) : ViewModel() {
 
-    private val mediaStateLD = MutableLiveData(MediaState(track = track))
+    private val mediaStateLD = MutableLiveData(MediaState(track = track, isFavorite = track.isFavorite))
     val state: LiveData<MediaState> = mediaStateLD
 
     private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
@@ -91,6 +93,18 @@ class MediaViewModel (private val track: Track,
         super.onCleared()
         stopProgressUpdates()
         playerInteractor.release()
+    }
+
+    fun onFavoriteClicked() {
+        viewModelScope.launch {
+            if (track.isFavorite) {
+                favoriteInteractor.removeFavorite(track)
+            } else {
+                favoriteInteractor.addFavorite(track)
+            }
+            track.isFavorite = !track.isFavorite
+            mediaStateLD.value = mediaStateLD.value?.copy(isFavorite = track.isFavorite)
+        }
     }
 
     companion object {

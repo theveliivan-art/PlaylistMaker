@@ -9,12 +9,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import com.practicum.playlistmaker.databinding.FragmentPlaylistBinding
 
 class PlaylistFragment: Fragment() {
-    companion object {
 
-        fun newInstance() = PlaylistFragment().apply {
-            arguments = Bundle()
-        }
-    }
     private val playListViewModel: PlaylistViewModel by viewModel()
 
     private var _binding: FragmentPlaylistBinding?=null

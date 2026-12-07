@@ -6,9 +6,9 @@ import com.practicum.playlistmaker.domain.api.SearchHistoryInteractor
 
 class SearchHistoryInteractorImpl(private val repository: SearchHistoryRepository):SearchHistoryInteractor {
 
-    override fun getHistory(): List<Track> = repository.getHistory()
+    override suspend fun getHistory(): List<Track> = repository.getHistory()
 
-    override fun addTrack(track: Track) {
+    override suspend fun addTrack(track: Track) {
         val history = repository.getHistory().toMutableList()
         history.removeAll { it.trackId == track.trackId }
         history.add(0, track)
