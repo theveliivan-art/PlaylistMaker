@@ -26,6 +26,17 @@ class MediaViewModel (private val track: Track,
 
     init {
         preparePlayer()
+        observeFavoriteState()
+    }
+
+    private fun observeFavoriteState() {
+        viewModelScope.launch {
+            favoriteInteractor.getFavorites().collect { favorites ->
+                val isFavorite = favorites.any { it.trackId == track.trackId }
+                track.isFavorite = isFavorite
+                mediaStateLD.value = mediaStateLD.value?.copy(isFavorite = isFavorite)
+            }
+        }
     }
 
     private fun preparePlayer() {
@@ -97,13 +108,11 @@ class MediaViewModel (private val track: Track,
 
     fun onFavoriteClicked() {
         viewModelScope.launch {
-            if (track.isFavorite) {
+            if (mediaStateLD.value?.isFavorite == true) {
                 favoriteInteractor.removeFavorite(track)
             } else {
                 favoriteInteractor.addFavorite(track)
             }
-            track.isFavorite = !track.isFavorite
-            mediaStateLD.value = mediaStateLD.value?.copy(isFavorite = track.isFavorite)
         }
     }
 
