@@ -11,8 +11,8 @@ class MediatekaViewPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragm
 
     override fun createFragment(position: Int): Fragment {
         return when(position) {
-            0 -> FavoriteFragment.newInstance()
-            else -> PlaylistFragment.newInstance()
+            0 -> FavoriteFragment()
+            else -> PlaylistFragment()
         }
     }
 }

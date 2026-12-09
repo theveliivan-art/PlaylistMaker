@@ -11,10 +11,10 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
 
-    viewModel { (track: Track) ->MediaViewModel(track, get()) }
+    viewModel { (track: Track) ->MediaViewModel(track, get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
     viewModel { SettingsViewModel(get()) }
     viewModel { PlaylistViewModel() }
-    viewModel { FavoriteViewModel() }
+    viewModel { FavoriteViewModel(get()) }
 
 }

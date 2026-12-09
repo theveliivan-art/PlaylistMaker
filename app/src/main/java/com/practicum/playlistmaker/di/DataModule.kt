@@ -7,7 +7,9 @@ import com.google.gson.Gson
 import com.practicum.playlistmaker.data.network.ITunesSearchAPI
 import org.koin.android.ext.koin.androidContext
 import android.content.Context
-
+import androidx.room.Room
+import com.practicum.playlistmaker.data.db.AppDatabase
+import com.practicum.playlistmaker.data.db.FavoriteTrackDao
 private const val ITUNES_URL = "https://itunes.apple.com"
 private const val PLAYLISTMAKER_PREFERENCES = "playlistmaker_preferences"
 
@@ -15,7 +17,8 @@ val dataModule = module {
 
     single {
         androidContext()
-            .getSharedPreferences(PLAYLISTMAKER_PREFERENCES, Context.MODE_PRIVATE) }
+            .getSharedPreferences(PLAYLISTMAKER_PREFERENCES, Context.MODE_PRIVATE)
+    }
 
     single<Gson> { Gson() }
 
@@ -27,4 +30,12 @@ val dataModule = module {
             .create(ITunesSearchAPI::class.java)
     }
 
+    single {
+        Room.databaseBuilder(
+            androidContext(),
+            AppDatabase::class.java,
+            "playlistmaker.db"
+        ).build()
+    }
+    single<FavoriteTrackDao> { get<AppDatabase>().favoriteTrackDao() }
 }

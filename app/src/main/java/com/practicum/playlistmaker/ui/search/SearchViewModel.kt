@@ -16,29 +16,36 @@ class SearchViewModel(
     private val searchTracksInteractor: SearchTracksInteractor,
     private val searchHistoryInteractor: SearchHistoryInteractor) : ViewModel() {
 
-    private val searchStateLD = MutableLiveData(
-        SearchState(
-            history = searchHistoryInteractor.getHistory(),
-            showHistory = searchHistoryInteractor.getHistory().isNotEmpty()
-        )
-    )
+    private val searchStateLD = MutableLiveData(SearchState())
     val state: LiveData<SearchState> = searchStateLD
     private var searchJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val history = searchHistoryInteractor.getHistory()
+            searchStateLD.value = searchStateLD.value?.copy(
+                history = history,
+                showHistory = history.isNotEmpty()
+            )
+        }
+    }
     fun onSearchTextChanged(text: String) {
         if (text == searchStateLD.value?.searchText) return
 
         searchJob?.cancel()
 
         if (text.isEmpty()) {
-            val history = searchHistoryInteractor.getHistory()
-            searchStateLD.value = searchStateLD.value?.copy(
-                searchText = text,
-                tracks = emptyList(),
-                isLoading = false,
-                showEmpty = false,
-                showError = false,
-                showHistory = history.isNotEmpty()
-            )
+            viewModelScope.launch {
+                val history = searchHistoryInteractor.getHistory()
+                searchStateLD.value = searchStateLD.value?.copy(
+                    searchText = text,
+                    tracks = emptyList(),
+                    isLoading = false,
+                    showEmpty = false,
+                    showError = false,
+                    showHistory = history.isNotEmpty()
+                )
+            }
             return
         }
 
@@ -57,15 +64,17 @@ class SearchViewModel(
 
     fun onClearClicked() {
         searchJob?.cancel()
-        val history = searchHistoryInteractor.getHistory()
-        searchStateLD.value = searchStateLD.value?.copy(
-            searchText = "",
-            tracks = emptyList(),
-            isLoading = false,
-            showEmpty = false,
-            showError = false,
-            showHistory = history.isNotEmpty()
-        )
+        viewModelScope.launch {
+            val history = searchHistoryInteractor.getHistory()
+            searchStateLD.value = searchStateLD.value?.copy(
+                searchText = "",
+                tracks = emptyList(),
+                isLoading = false,
+                showEmpty = false,
+                showError = false,
+                showHistory = history.isNotEmpty()
+            )
+        }
     }
 
     fun onClearHistoryClicked() {
@@ -84,9 +93,11 @@ class SearchViewModel(
     }
 
     fun onTrackClicked(track: Track) {
-        searchHistoryInteractor.addTrack(track)
-        searchStateLD.value = searchStateLD.value?.copy(history = searchHistoryInteractor.getHistory())
-    }
+        viewModelScope.launch {
+            searchHistoryInteractor.addTrack(track)
+            val history = searchHistoryInteractor.getHistory()
+            searchStateLD.value = searchStateLD.value?.copy(history = history)
+        }    }
 
     private suspend fun performSearch(term: String) {
         searchStateLD.value = searchStateLD.value?.copy(isLoading = true, showEmpty = false, showError = false)
